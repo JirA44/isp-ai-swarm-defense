@@ -13,6 +13,7 @@ env/
 results/*
 !results/results.json
 !results/phases.json
+!results/timings.json
 *.log
 .idea/
 .vscode/

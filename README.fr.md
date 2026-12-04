@@ -15,31 +15,40 @@ réellement détecter en périphérie sans nuire aux utilisateurs légitimes ?**
 ![Résultat du benchmark](docs/benchmark_results.png)
 
 > À lire d'abord : tous les chiffres ci-dessous proviennent d'une seule commande
-> reproductible. Le simulateur est synthétique, ce sont donc des *mesures sur du
-> trafic synthétique*, pas des affirmations sur des réseaux de production. La
-> section « Limites » précise exactement ce que ces chiffres prouvent et ce
-> qu'ils ne prouvent pas.
+> reproductible, exécutée sur cette machine avec la graine 20261203 (run canonique
+> du 04/12/2026, voir [Reproductibilité](#reproductibilité)). Le simulateur est
+> synthétique, ce sont donc des *mesures sur du trafic synthétique*, pas des
+> affirmations sur des réseaux de production. La section « Limites » précise
+> exactement ce que ces chiffres prouvent et ce qu'ils ne prouvent pas.
 
 ---
 
 ## Résultats principaux
 
-Commande : `python -m swarm_defense.benchmark --sessions 120000 --seed 20261203`
+Commande : `D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results`
+
+Run canonique : **04/12/2026 03:48:35 – 03:49:04** (heure locale de Paris), mesuré
+sur cette machine (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6). Les
+métriques de qualité sont identiques pour les trois runs réalisés avec cette
+graine (`results.json` SHA256
+`91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`) ; les temps
+ci-dessous sont la **médiane** de ces trois runs, la plage min–max observée étant
+donnée dans la colonne « Détail ».
 
 | Métrique | Valeur | Détail |
 | --- | --- | --- |
 | Sessions / requêtes simulées | 120 000 / 7 386 472 | 77 065 humains, 22 417 IA déguisées, 20 518 IA durcies |
-| Faux positifs en T3 (quarantaine) | **0,0043 %** | 1 session humaine sur 23 119 dans le split de test |
+| Faux positifs en T3 (quarantaine) | **0,004325 %** | 1 session humaine sur 23 119 dans le split de test |
 | Faux positifs en T2 (limitation de débit) | 0,0735 % | 17 sessions humaines sur 23 119 |
 | Taux de détection T3, IA déguisées | **100,00 %** | 22 417 / 22 417 sessions en quarantaine |
 | Taux de détection T3, IA durcies | 61,64 % | 12 647 / 20 518 sessions ; 98,77 % des essaims synchronisés, 0,40 % des versions dispersées |
 | Taux de détection T3, toutes attaques | 81,67 % | 35 064 / 42 935 sessions offensives |
 | Taux de mitigation T1+, IA déguisées | 100,00 % | chaque session ralentie ou isolée |
 | Aire sous la courbe ROC | 0,9533 | point de fonctionnement à FPR 0,0043 % |
-| Latence de décision, moyenne par session | 0,0556 ms | mesurée, lots de 32 |
-| Latence de décision, p99 par session | 0,3222 ms | budget imparti : 5 ms |
-| Friction sur le trafic humain | 0,0957 ms par requête | 0,89 % des sessions humaines touchées, 22 requêtes déviées au total |
-| Temps mural du run complet | 40,7 s | génération, features, scoring, métriques et figures |
+| Latence de décision, moyenne par session | 0,0433 ms | mesurée, lots de 32 ; médiane de 3 runs (plage 0,0239 – 0,0480 ms) |
+| Latence de décision, p99 par session | 0,2712 ms | budget imparti : 5 ms ; médiane de 3 runs (plage 0,0653 – 0,3087 ms) |
+| Friction sur le trafic humain | 0,0957 ms par requête | 0,89 % des sessions humaines du split de test touchées, 22 requêtes déviées au total |
+| Temps mural du run complet | 26,6 s | génération, features, scoring, métriques et figures ; médiane de 3 runs (plage 23,1 – 32,6 s) |
 
 ![Courbe ROC](docs/roc.png)
 
@@ -129,8 +138,14 @@ attaque évolutive sans nuire au trafic légitime, et est-ce que ça lâche quan
 l'attaque s'arrête ?**
 
 ```bash
-python -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
+D:\AI-Tools\Python\python.exe -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
 ```
+
+Run multi-phases canonique : **04/12/2026 03:50:41** et **03:50:47** (heure locale
+de Paris), mesurés sur cette machine avec la même graine. Les deux runs produisent
+le même `results/phases.json` (SHA256
+`b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`) ; les latences
+ci-dessous sont la médiane des deux runs.
 
 ![Simulation multi-phases](docs/benchmark_phases.png)
 
@@ -152,11 +167,11 @@ humains contre attaquants.
 
 | Phase | Fluidité humaine (T0/T1) | Humains en quarantaine (T3) | IA agressive en T3 | IA caméléon en T3 | IA en T1+ | T3 portés par le graphe | Latence de décision moyenne |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 référence | 99,62 % | **0** | – | – | – | – | 0,0536 ms |
-| P2 assaut agressif | 100,00 % | **0** | **100,00 %** | – | 100,00 % | 0,00 % | 0,0584 ms |
-| P3 essaim caméléon | 100,00 % | **0** | – | **99,83 %** | 100,00 % | **100,00 %** | 0,0563 ms |
-| P4 réhabilitation | 100,00 % | **0** | – | – | – | – | 0,0347 ms |
-| **Heure complète** | **99,91 %** | **0** | **100,00 %** | **99,83 %** | 100,00 % | 35,05 % | 0,0537 ms |
+| P1 référence | 99,62 % | **0** | – | – | – | – | 0,0453 ms |
+| P2 assaut agressif | 100,00 % | **0** | **100,00 %** | – | 100,00 % | 0,00 % | 0,0319 ms |
+| P3 essaim caméléon | 100,00 % | **0** | – | **99,83 %** | 100,00 % | **100,00 %** | 0,0380 ms |
+| P4 réhabilitation | 100,00 % | **0** | – | – | – | – | 0,0319 ms |
+| **Heure complète** | **99,91 %** | **0** | **100,00 %** | **99,83 %** | 100,00 % | 35,05 % | 0,0358 ms |
 
 Totaux : 4 950 sessions et 309 180 requêtes sur une timeline continue, dont
 3 240 humaines, 1 110 IA agressives et 600 IA caméléons.
@@ -177,8 +192,10 @@ Totaux : 4 950 sessions et 309 180 requêtes sur une timeline continue, dont
   la minute 47 (trois minutes après la dernière preuve) ; à partir de la
   minute 47, aucune cellule d'attaque n'est active et la fluidité humaine
   reste à 100,00 % sur tout le reste de P4.
-* **Coût.** Latence de décision 0,0537 ms par session (p50 0,0338 ms,
-  p95 0,1252 ms, p99 0,1623 ms), friction humaine 0,0993 ms par requête.
+* **Coût.** Latence de décision 0,0358 ms par session (p50 0,0265 ms,
+  p95 0,0704 ms, p99 0,1937 ms), friction humaine 0,0993 ms par requête — mesuré
+  sur cette machine, graine 20261203, runs multi-phases du 04/12/2026 03:50:41 et
+  03:50:47.
 
 ### Ce que cette simulation ne prouve pas
 
@@ -189,11 +206,12 @@ Totaux : 4 950 sessions et 309 180 requêtes sur une timeline continue, dont
   aussi que la simulation n'exerce pas le besoin de production d'une fenêtre
   de recalibrage glissante.
 * **« Zéro humain bloqué » dépend de la densité.** 54 sessions humaines par
-  minute sur 15 minutes donnent 711 sessions de calibration, assez pour que
-  les quantiles à 99,5 % soient stables (mesuré : la calibration tient à
-  0,89 session/s, le nombre de faux positifs croît à 4 sessions/s). Une
-  périphérie plus chargée demanderait une fenêtre de calibration plus longue
-  ou plus large, et le FPR ne resterait pas nul par construction.
+  minute sur 15 minutes donnent 711 sessions de calibration (474 d'entraînement +
+  237 de validation), soit environ 0,79 session de calibration par seconde, et
+  790 sessions humaines sur toute la fenêtre P1 (environ 0,88 session par
+  seconde). C'est la densité à laquelle les quantiles à 99,5 % ont été
+  calibrés ; une périphérie plus chargée demanderait une fenêtre de calibration
+  plus longue ou plus large, et le FPR ne resterait pas nul par construction.
 * **C'est toujours du trafic synthétique.** Les phases rejouent les hypothèses
   du générateur avec une structure temporelle. Elles montrent que le
   détecteur se comporte correctement face à une attaque évolutive et relâche
@@ -225,14 +243,27 @@ Plan de présentation complet avec la FAQ anticipée :
 ## Reproductibilité
 
 ```bash
-python -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
+D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
 ```
+
+Run canonique utilisé pour tous les chiffres de ce README : **04/12/2026 03:48:35 –
+03:49:04** (heure locale de Paris), exécuté depuis la racine du dépôt sur cette
+machine (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6, matplotlib 3.10.8).
 
 * Deux runs avec la même graine produisent un `results.json` **octet pour octet
   identique**.
 * Une graine différente produit un jeu de résultats différent.
 * La suite de tests vérifie les deux propriétés
   (`tests/test_reproducibility.py`).
+* Les trois runs canoniques du 04/12/2026 03:48–03:49 ont produit le même
+  `results.json` (SHA256
+  `91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`) ;
+  `results/timings.json` contient la **médiane** de leurs mesures de temps, la
+  plage min–max de chaque métrique étant dans son bloc `canonical_provenance`.
+* La simulation multi-phases a été jouée deux fois le 04/12/2026 03:50 avec la
+  même graine et a produit le même `results/phases.json` (SHA256
+  `b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`) ;
+  `results/phases_latency.json` contient la médiane des deux runs.
 
 Artefacts écrits dans `--out` :
 

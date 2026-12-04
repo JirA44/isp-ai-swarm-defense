@@ -7,6 +7,16 @@ Toutes les valeurs citées ci-dessous proviennent de l'exécution réelle
 `python -m swarm_defense.benchmark --sessions 120000 --seed 20261203`
 (artefacts : `results/results.json`, `results/timings.json`).
 
+Run canonique : **04/12/2026 03:48:35 – 03:49:04** pour le benchmark (3 runs,
+médiane des temps) et **04/12/2026 03:50:41 / 03:50:47** pour la simulation
+multi-phases (2 runs, latences médianes), le tout **mesuré sur cette machine**
+(Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6), graine 20261203. Les
+métriques de qualité sont identiques d'un run à l'autre (`results.json` SHA256
+`91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`,
+`results/phases.json` SHA256
+`b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`) ; seules les
+mesures de temps varient.
+
 Chaque phase est calibrée pour durer 5 à 7 minutes. Les questions anticipées
 sont en fin de document.
 
@@ -58,10 +68,10 @@ sont en fin de document.
 
   | Phase | Humains | IA agressive | IA caméléon | Fluidité humaine | Faux blocages T3 | T3 IA agressive | T3 IA caméléon | T1+ IA | T3 portés par le graphe | Latence moyenne |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | P1 baseline (humains seuls) | 790 | 0 | 0 | 99,62 % | 0 | – | – | – | – | 0,0536 ms |
-  | P2 assaut agressif | 814 | 1 110 | 0 | 100,00 % | 0 | **100,00 %** | – | 100,00 % | 0,00 % | 0,0584 ms |
-  | P3 essaim caméléon | 818 | 0 | 600 | 100,00 % | 0 | – | **99,83 %** | 100,00 % | **100,00 %** | 0,0563 ms |
-  | P4 réhabilitation | 818 | 0 | 0 | 100,00 % | 0 | – | – | – | – | 0,0347 ms |
+  | P1 baseline (humains seuls) | 790 | 0 | 0 | 99,62 % | 0 | – | – | – | – | 0,0453 ms |
+  | P2 assaut agressif | 814 | 1 110 | 0 | 100,00 % | 0 | **100,00 %** | – | 100,00 % | 0,00 % | 0,0319 ms |
+  | P3 essaim caméléon | 818 | 0 | 600 | 100,00 % | 0 | – | **99,83 %** | 100,00 % | **100,00 %** | 0,0380 ms |
+  | P4 réhabilitation | 818 | 0 | 0 | 100,00 % | 0 | – | – | – | – | 0,0319 ms |
 
 * Le point clé n'est pas le taux de détection, c'est **qui** détecte :
   * P2 (scraping, saturation, injections) : 1 110 quarantines sur 1 110, dont
@@ -123,10 +133,10 @@ sont en fin de document.
 | Question | Réponse honnête |
 | --- | --- |
 | **Quel est votre taux de faux positifs ?** | 0,004325 % au T3 sur le benchmark (1 humain sur 23 119) et 0 sur les 3 240 sessions humaines de l'heure simulée. Ces chiffres sont mesurés sur trafic synthétique ; sur du trafic réel, le FPR est à re-mesurer, et le cas difficile documenté est l'egress NAT : des sessions NAT légitime sont denses par construction. |
-| **Dépendez-vous des seuils ?** | Oui, et c'est assumé. Les seuils sont des quantiles (99,5 %) calibrés sur la fenêtre humaine observée. Une fenêtre de 15 minutes donne 711 sessions humaines de calibration : la stabilité des quantiles est alors un point de vigilance (mesuré : à 0,89 session/s le calibrage tient ; à 4 sessions/s les faux positifs montent). Recalibrer sur son propre trafic n'est pas une option, c'est une obligation. |
+| **Dépendez-vous des seuils ?** | Oui, et c'est assumé. Les seuils sont des quantiles (99,5 %) calibrés sur la fenêtre humaine observée. Une fenêtre de 15 minutes donne 711 sessions humaines de calibration (474 entraînement + 237 validation), soit environ 0,79 session de calibration par seconde, et 790 sessions humaines au total sur la fenêtre P1 (environ 0,88 session/s) : c'est la densité à laquelle les quantiles ont été calibrés, et donc le point de vigilance. Recalibrer sur son propre trafic n'est pas une option, c'est une obligation. |
 | **Les échantillons sont réalistes ?** | Le générateur encode des hypothèses documentées (profils navigateur, scraper, essaim, cas limites humains : accessibilité, NAT, transferts volumineux). Ce n'est **pas** une capture réseau. La matrice de trafic est l'hypothèse à remplacer en priorité par un trace consented ou anonymisé (MAWI, UNSW/NCTU). |
 | **Que le modèle ne voit-il pas ?** | Le contenu métier, le TLS/JA3, HTTP/3 et QUIC, la mobilité, la réputation d'egress gérée par l'opérateur. Le signal est comportemental et structurel, pas sémantique. Le cas le plus défavorable est mesuré : 0,40 % de détection sur l'IA à gabarit aléatoire. |
-| **Quel coût CPU / GPU ?** | Aucun GPU, aucun modèle appris : numpy pur. Latence de décision mesurée : **0,0537 ms/session** en moyenne (p95 0,1252 ms, p99 0,1623 ms) sur 4 950 sessions, et 0,0556 ms/session sur le benchmark de 120 000 sessions (2 949 sessions/s de bout en bout, 112 Mo de pointe mémoire). Le coût est marginal face à une API. |
+| **Quel coût CPU / GPU ?** | Aucun GPU, aucun modèle appris : numpy pur. Latence de décision mesurée : **0,0358 ms/session** en moyenne (p50 0,0265 ms, p95 0,0704 ms, p99 0,1937 ms) sur 4 950 sessions, et 0,0433 ms/session sur le benchmark de 120 000 sessions (4 512 sessions/s de bout en bout, 112 Mo de pointe mémoire). Mesures faites sur cette machine, graine 20261203, run canonique du 04/12/2026. Le coût est marginal face à une API. |
 | **C'est portable ?** | Python 3.10+, numpy et matplotlib, aucune dépendance externe, aucune télémétrie. Le code de détection est portable tel quel ; les **seuils** ne le sont pas : ils doivent être recalibrés sur la population locale. |
 | **Pourquoi pas un classifier ML ?** | Pas de labels fiables à l'échelle du trafic edge, risque de dérive silencieuse quand la distribution change, et opacité au moment de l'audit. Les familles de signaux sont auditables et donnent un code de raisonnement (« graph_coordination », « intra_session », « consensus ») qui permet de répondre à un client ou à un auditeur. Un ML peut compléter, pas remplacer. |
 | **Comment valider sur du trafic réel ?** | Shadow mode d'abord : mêmes seuils, aucune action, journalisation par session et par code de raison. Mesurer le FPR T3 et la friction par jour, comparer au budget, puis canary T1, puis T2, puis T3 par cohortes à forte preuve, avec procédure d'appel. Un critère de sortie clair : FPR mesuré ≤ 0,01 % et friction < 0,2 ms/requête pendant 14 jours. |
@@ -169,10 +179,10 @@ sont en fin de document.
 
   | Phase | Humans | Aggressive AI | Chameleon AI | Human fluidity | Human T3 false blocks | T3 aggressive AI | T3 chameleon AI | AI T1+ | T3 carried by the graph | Mean latency |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | P1 baseline (humans only) | 790 | 0 | 0 | 99.62 % | 0 | – | – | – | – | 0.0536 ms |
-  | P2 aggressive assault | 814 | 1 110 | 0 | 100.00 % | 0 | **100.00 %** | – | 100.00 % | 0.00 % | 0.0584 ms |
-  | P3 chameleon swarm | 818 | 0 | 600 | 100.00 % | 0 | – | **99.83 %** | 100.00 % | **100.00 %** | 0.0563 ms |
-  | P4 rehabilitation | 818 | 0 | 0 | 100.00 % | 0 | – | – | – | – | 0.0347 ms |
+  | P1 baseline (humans only) | 790 | 0 | 0 | 99.62 % | 0 | – | – | – | – | 0.0453 ms |
+  | P2 aggressive assault | 814 | 1 110 | 0 | 100.00 % | 0 | **100.00 %** | – | 100.00 % | 0.00 % | 0.0319 ms |
+  | P3 chameleon swarm | 818 | 0 | 600 | 100.00 % | 0 | – | **99.83 %** | 100.00 % | **100.00 %** | 0.0380 ms |
+  | P4 rehabilitation | 818 | 0 | 0 | 100.00 % | 0 | – | – | – | – | 0.0319 ms |
 
 * The point is not the detection rate, it is **who** detects:
   * P2 (scraping, saturation, injections): 1 110 quarantines out of 1 110,
@@ -230,10 +240,10 @@ sont en fin de document.
 | Question | Honest answer |
 | --- | --- |
 | **What is your false positive rate?** | 0.004325 % at T3 on the benchmark (1 human out of 23 119) and 0 out of the 3 240 human sessions of the simulated hour. Both are measured on synthetic traffic; on real traffic the FPR has to be measured again, and the documented hard case is NAT egress, where legitimate sessions are dense by construction. |
-| **Do you depend on thresholds?** | Yes, and it is deliberate. The thresholds are 99.5 % quantiles calibrated on the observed human window. A 15 minute window gives 711 human calibration sessions, so the stability of the quantiles is a watch item (measured: it holds at 0.89 session/s, the false positive count grows at 4 sessions/s). Recalibrating on your own traffic is not optional. |
+| **Do you depend on thresholds?** | Yes, and it is deliberate. The thresholds are 99.5 % quantiles calibrated on the observed human window. A 15 minute window gives 711 human calibration sessions (474 train + 237 validation), that is about 0.79 calibration session per second, and 790 human sessions on the whole P1 window (about 0.88 session/s): that is the density at which the quantiles were calibrated, and therefore the watch item. Recalibrating on your own traffic is not optional. |
 | **Are the samples realistic?** | The generator encodes documented hypotheses (browser, scraper and swarm profiles, human edge cases: accessibility, NAT, bulk transfers). It is **not** a network capture. The traffic matrix is the first assumption to replace with a consented or anonymised trace (MAWI, UNSW/NCTU). |
 | **What does the model not see?** | Business content, TLS/JA3, HTTP/3 and QUIC, mobility, operator managed egress reputation. The signal is behavioural and structural, not semantic. The worst measured case is 0.40 % detection on the template randomising AI. |
-| **What is the CPU / GPU cost?** | No GPU, no learned model: plain numpy. Measured decision latency: **0.0537 ms per session** on average (p95 0.1252 ms, p99 0.1623 ms) over 4 950 sessions, and 0.0556 ms per session on the 120 000 session benchmark (2 949 sessions/s end to end, 112 MB memory hint). The cost is marginal against an API. |
+| **What is the CPU / GPU cost?** | No GPU, no learned model: plain numpy. Measured decision latency: **0.0358 ms per session** on average (p50 0.0265 ms, p95 0.0704 ms, p99 0.1937 ms) over 4 950 sessions, and 0.0433 ms per session on the 120 000 session benchmark (4 512 sessions/s end to end, 112 MB memory hint). Measured on this machine, seed 20261203, canonical run of 04/12/2026. The cost is marginal against an API. |
 | **Is it portable?** | Python 3.10+, numpy and matplotlib, no external dependency, no telemetry. The detection code is portable as is; the **thresholds** are not: they must be recalibrated on the local population. |
 | **Why not an ML classifier?** | No reliable labels at edge scale, silent drift when the distribution moves, and no answer at audit time. The evidence families are auditable and expose a reason code (`graph_coordination`, `intra_session`, `consensus`) that lets you answer a customer or an auditor. ML can complement, not replace. |
 | **How do you validate on real traffic?** | Shadow mode first: same thresholds, no action, per session and per reason code logging. Measure the daily T3 FPR and the friction, compare to the budget, then canary T1, then T2, then T3 on high proof cohorts with an appeal path. Clear exit criterion: measured FPR ≤ 0.01 % and friction below 0.2 ms per request for 14 days. |

@@ -1,0 +1,85 @@
+{
+  "canonical_provenance": {
+    "canonical_run": "2026-12-04 03:48:35 - 2026-12-04 03:49:04",
+    "command": "D:\\AI-Tools\\Python\\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results",
+    "cwd": "D:\\Code\\isp-ai-swarm-defense",
+    "machine": "Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6, matplotlib 3.10.8",
+    "measured_ranges": {
+      "decision_latency_ms.max": [
+        0.574453,
+        2.068306
+      ],
+      "decision_latency_ms.mean": [
+        0.023936,
+        0.047991
+      ],
+      "decision_latency_ms.p50": [
+        0.020409,
+        0.033041
+      ],
+      "decision_latency_ms.p95": [
+        0.039322,
+        0.112441
+      ],
+      "decision_latency_ms.p99": [
+        0.065281,
+        0.308678
+      ],
+      "runtime_seconds.features": [
+        11.634123,
+        17.638188
+      ],
+      "runtime_seconds.generation": [
+        4.443387,
+        6.527641
+      ],
+      "runtime_seconds.metrics": [
+        0.048043,
+        0.091705
+      ],
+      "runtime_seconds.plots": [
+        1.656893,
+        3.049053
+      ],
+      "runtime_seconds.scoring": [
+        3.024787,
+        6.092377
+      ],
+      "runtime_seconds.total": [
+        23.136169,
+        32.617158
+      ],
+      "throughput_sessions_per_second": [
+        3679.045255,
+        5186.684195
+      ]
+    },
+    "quality_artefact_note": "results.json is byte identical for the three runs; only the wall clock values below change from one run to the next",
+    "quality_artefact_sha256": "91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2",
+    "runs": 3,
+    "runs_window": "2026-12-04 03:48:03 - 2026-12-04 03:49:40",
+    "seed": 20261203,
+    "sessions": 120000,
+    "statistic": "median of 3 runs with the same seed"
+  },
+  "decision_latency_ms": {
+    "batch_size": 32,
+    "batches": 3750,
+    "max": 1.011728,
+    "mean": 0.043325,
+    "p50": 0.031848,
+    "p95": 0.094003,
+    "p99": 0.271216,
+    "total_scoring_ms": 5198.998498
+  },
+  "memory_hint_megabytes": 112,
+  "runtime_seconds": {
+    "features": 13.338314,
+    "generation": 4.443387,
+    "metrics": 0.088573,
+    "plots": 2.798468,
+    "scoring": 5.535494,
+    "total": 26.597261
+  },
+  "throughput_sessions_per_second": 4511.742786
+}

@@ -13,31 +13,39 @@ edge without hurting legitimate users?**
 
 ![Benchmark result](docs/benchmark_results.png)
 
-> Read this first: every number below comes from a single reproducible command.
-> The simulator is synthetic, so these are *benchmarks on synthetic traffic*, not
-> claims about production networks. The limits section states exactly what the
-> numbers do and do not prove.
+> Read this first: every number below comes from one reproducible command, run on
+> this machine with seed 20261203 (canonical run of 04/12/2026, see
+> [Reproducibility](#reproducibility)). The simulator is synthetic, so these are
+> *benchmarks on synthetic traffic*, not claims about production networks. The
+> limits section states exactly what the numbers do and do not prove.
 
 ---
 
 ## Headline results
 
-Command: `python -m swarm_defense.benchmark --sessions 120000 --seed 20261203`
+Command: `D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results`
+
+Canonical run: **04/12/2026 03:48:35 – 03:49:04** (Paris local time), measured on this
+machine (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6). The quality metrics are
+identical for the three runs made with that seed (`results.json` SHA256
+`91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`); the timing
+figures below are the **median** of those three runs, the observed min–max range
+being given in the detail column.
 
 | Metric | Value | Detail |
 | --- | --- | --- |
 | Sessions / requests simulated | 120 000 / 7 386 472 | 77 065 human, 22 417 disguised AI, 20 518 hardened AI |
-| False positive rate at T3 (quarantine) | **0.0043 %** | 1 human session out of 23 119 in the held-out test split |
+| False positive rate at T3 (quarantine) | **0.004325 %** | 1 human session out of 23 119 in the held-out test split |
 | False positive rate at T2 (rate limit) | 0.0735 % | 17 human sessions out of 23 119 |
 | True positive rate at T3, disguised AI | **100.00 %** | 22 417 / 22 417 sessions quarantined |
 | True positive rate at T3, hardened AI | 61.64 % | 12 647 / 20 518 sessions; 98.77 % of the synchronised swarms, 0.40 % of the scattered ones |
 | True positive rate at T3, all attackers | 81.67 % | 35 064 / 42 935 attacker sessions |
 | Mitigation rate at T1+ , disguised AI | 100.00 % | every session slowed or quarantined |
 | ROC area under curve | 0.9533 | operating point at FPR 0.0043 % |
-| Decision latency, mean per session | 0.0556 ms | measured, batches of 32 |
-| Decision latency, p99 per session | 0.3222 ms | budget was 5 ms |
-| Friction on human traffic | 0.0957 ms per request | 0.89 % of human sessions touched, 22 requests ever diverted |
-| Wall clock for the full run | 40.7 s | generation, features, scoring, metrics and figures |
+| Decision latency, mean per session | 0.0433 ms | measured, batches of 32; median of 3 runs (range 0.0239 – 0.0480 ms) |
+| Decision latency, p99 per session | 0.2712 ms | budget was 5 ms; median of 3 runs (range 0.0653 – 0.3087 ms) |
+| Friction on human traffic | 0.0957 ms per request | 0.89 % of human sessions in the held-out test split touched, 22 requests ever diverted |
+| Wall clock for the full run | 26.6 s | generation, features, scoring, metrics and figures; median of 3 runs (range 23.1 – 32.6 s) |
 
 ![ROC curve](docs/roc.png)
 
@@ -118,8 +126,14 @@ answers the harder question: **does it detect an evolving attack without
 harming legitimate traffic, and does it let go when the attack stops?**
 
 ```bash
-python -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
+D:\AI-Tools\Python\python.exe -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
 ```
+
+Canonical multi-phase run: **04/12/2026 03:50:41** and **03:50:47** (Paris local
+time), measured on this machine with the same seed. Both runs produce the same
+`results/phases.json` (SHA256
+`b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`); the latencies
+below are the median of the two runs.
 
 ![Multi-phase adversarial simulation](docs/benchmark_phases.png)
 
@@ -140,11 +154,11 @@ python -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
 
 | Phase | Human fluidity (T0/T1) | Humans quarantined (T3) | Aggressive AI at T3 | Chameleon AI at T3 | AI at T1+ | T3 carried by the graph | Mean decision latency |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 baseline | 99.62 % | **0** | – | – | – | – | 0.0536 ms |
-| P2 aggressive assault | 100.00 % | **0** | **100.00 %** | – | 100.00 % | 0.00 % | 0.0584 ms |
-| P3 chameleon swarm | 100.00 % | **0** | – | **99.83 %** | 100.00 % | **100.00 %** | 0.0563 ms |
-| P4 rehabilitation | 100.00 % | **0** | – | – | – | – | 0.0347 ms |
-| **Whole hour** | **99.91 %** | **0** | **100.00 %** | **99.83 %** | 100.00 % | 35.05 % | 0.0537 ms |
+| P1 baseline | 99.62 % | **0** | – | – | – | – | 0.0453 ms |
+| P2 aggressive assault | 100.00 % | **0** | **100.00 %** | – | 100.00 % | 0.00 % | 0.0319 ms |
+| P3 chameleon swarm | 100.00 % | **0** | – | **99.83 %** | 100.00 % | **100.00 %** | 0.0380 ms |
+| P4 rehabilitation | 100.00 % | **0** | – | – | – | – | 0.0319 ms |
+| **Whole hour** | **99.91 %** | **0** | **100.00 %** | **99.83 %** | 100.00 % | 35.05 % | 0.0358 ms |
 
 Totals: 4 950 sessions and 309 180 requests on one continuous timeline, of
 which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
@@ -164,8 +178,10 @@ which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
 * **Automatic rehabilitation.** The last attack cell is released at minute 47
   (three minutes after the last evidence); from minute 47 on, no attack cell
   is active and human fluidity is 100.00 % for the rest of P4.
-* **Cost.** Decision latency 0.0537 ms per session (p50 0.0338 ms,
-  p95 0.1252 ms, p99 0.1623 ms), human friction 0.0993 ms per request.
+* **Cost.** Decision latency 0.0358 ms per session (p50 0.0265 ms,
+  p95 0.0704 ms, p99 0.1937 ms), human friction 0.0993 ms per request — measured
+  on this machine, seed 20261203, multi-phase runs of 04/12/2026 03:50:41 and
+  03:50:47.
 
 ### What this simulation does not prove
 
@@ -175,11 +191,12 @@ which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
   instead of being re-tuned per phase — but it also means the simulation does
   not exercise the production need for a rolling recalibration window.
 * **"Zero human blocked" is density dependent.** 54 human sessions per minute
-  over 15 minutes gives 711 calibration sessions, which is enough for the
-  99.5 % quantiles to be stable (measured: the calibration holds at
-  0.89 session/s, the false positive count grows at 4 sessions/s). A busier
-  edge would need a longer or a wider calibration window, and the FPR would
-  not stay at zero by construction.
+  over 15 minutes gives 711 calibration sessions (474 train + 237 validation),
+  that is about 0.79 calibration session per second, and 790 human sessions on
+  the whole P1 window (about 0.88 session per second). That is the density at
+  which the 99.5 % quantiles were calibrated; a busier edge would need a longer
+  or a wider calibration window, and the FPR would not stay at zero by
+  construction.
 * **It is still synthetic traffic.** The phases replay the generator's
   assumptions with a time structure. They show that the detector behaves
   sensibly under an evolving attack and releases it afterwards; they do not
@@ -209,12 +226,24 @@ Full presentation plan with the anticipated FAQ: **[docs/PRESENTATION.md](docs/P
 ## Reproducibility
 
 ```bash
-python -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
+D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
 ```
+
+Canonical run used for every figure of this README: **04/12/2026 03:48:35 – 03:49:04**
+(Paris local time), executed from the repository root on this machine
+(Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6, matplotlib 3.10.8).
 
 * Two runs with the same seed produce **byte-identical** `results.json`.
 * A different seed produces a different result set.
 * The test suite asserts both properties (`tests/test_reproducibility.py`).
+* The three canonical runs of 04/12/2026 03:48–03:49 produced the same
+  `results.json` (SHA256 `91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`);
+  `results/timings.json` holds the **median** of their wall-clock measurements,
+  with the min–max range of each metric in its `canonical_provenance` block.
+* The multi-phase simulation was run twice on 04/12/2026 03:50 with the same
+  seed and produced the same `results/phases.json` (SHA256
+  `b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`);
+  `results/phases_latency.json` holds the median of the two runs.
 
 Artefacts written to `--out`:
 
