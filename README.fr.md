@@ -418,6 +418,11 @@ Contributions, retours contradictoires et résultats négatifs sont tous
 bienvenus. Les résultats négatifs surtout : ce que ce projet peut publier de
 plus utile, c'est un manque bien mesuré.
 
+Participez à la discussion publique sur la validation au-delà du trafic
+synthétique : [Revue communautaire](https://github.com/JirA44/isp-ai-swarm-defense/issues/1).
+N'utilisez que des données synthétiques ou publiques ; ne publiez aucun journal
+client ni autre donnée de trafic sensible.
+
 ---
 
 ## Licence

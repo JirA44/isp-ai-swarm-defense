@@ -2,7 +2,8 @@
 
 Simulateur de défense réseau anti-essaims d'IA : analyse du graphe de coordination + quarantaine graduée Tiers 0-3.
 
-- Dépôt : <https://github.com/JirA44/isp-ai-swarm-defense> (branche `main`, commit `59fa0d9`, licence MIT, dépôt public)
+- Dépôt : <https://github.com/JirA44/isp-ai-swarm-defense> (branche `main`, release publique `v1.0.0`, licence MIT)
+- Discussion communautaire : <https://github.com/JirA44/isp-ai-swarm-defense/issues/1> (revue et validation au-delà des données synthétiques)
 - Figures : `docs/roc.png`, `docs/benchmark_results.png`, `docs/benchmark_phases.png`
 - Chiffres : run canonique du **04/12/2026**, graine 20261203, **mesurés sur cette machine** (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6) ; temps = médiane des runs canoniques, plages min–max dans `results/timings.json` et `results/phases_latency.json`
 - Règle de rédaction : les chiffres ci-dessous sont des **mesures de simulation** (trafic synthétique). Ne jamais les reformuler en résultats de production.
@@ -45,6 +46,8 @@ Une simulation multi-phases de 60 minutes (4 950 sessions / 309 180 requêtes) m
 Ce que cette simulation **ne prouve pas** : les seuils sont figés sur du trafic simulé, la performance dépend de la densité de coordination observée, aucune donnée réelle n'a été utilisée (trafic 100 % synthétique), la variante d'IA dispersée échappe à la détection (0,40 %), et le modèle ne voit pas le contenu applicatif. Aucune revue externe n'a été réalisée pour cette version.
 
 Le code est sous licence MIT, dépôt public : <https://github.com/JirA44/isp-ai-swarm-defense> (`pip install -r requirements.txt`, `python -m swarm_defense.benchmark`).
+
+La release publique `v1.0.0` est disponible ici : <https://github.com/JirA44/isp-ai-swarm-defense/releases/tag/v1.0.0>. Revue communautaire : <https://github.com/JirA44/isp-ai-swarm-defense/issues/1>.
 
 Appel à contribution, trois pistes concrete : (1) **seuils** - les seuils de calibration sont figés sur une fenêtre humaine de référence, nous cherchons des moyens de les recalibrer en continu sans dérive ; (2) **trafic réel** - valider le moteur sur une trace consentie (MAWI, UNSW-NCTU) pour remplacer la matrice synthétique ; (3) **mode ombre (shadow)** - rejouer un flux réel en lecture seule et mesurer le taux de faux positifs Tier 3 par jour. Contributions bienvenues sur les seuils, les datasets, et le mode ombre.
 
@@ -173,7 +176,7 @@ Règle générale : chaque chiffre publié doit pouvoir être relié à un artef
 - [ ] Contrôler la coherence des chiffres entre `docs/ANNOUNCEMENT.md`, `README.md`, `README.fr.md`, `docs/PRESENTATION.md` et ce rapport (latence/runtime en particulier).
 - [ ] Vérifier la licence : `LICENSE` présent, MIT, cohérent avec `README` et `pyproject.toml`.
 - [ ] Vérifier les figures : `docs/roc.png`, `docs/benchmark_results.png`, `docs/benchmark_phases.png` lisibles, issues des runs de référence, tailles de fichier sanees.
-- [ ] Vérifier les liens : dépôt public, commit `59fa0d9` sur `main`, images servies en `raw.githubusercontent.com`.
+- [ ] Vérifier les liens : dépôt, release `v1.0.0`, issue de revue communautaire, images servies en `raw.githubusercontent.com`.
 - [ ] Relire la section 4 (« Ce qu'il ne faut PAS dire ») ligne par ligne sur chaque texte publié (HN, LinkedIn, email).
 - [ ] Cocher que chaque limite est mentionnée : seuils figés, densité de coordination, trafic synthétique, variante dispersée 0,40 %, contenu applicatif non vu, aucune revue externe.
 - [ ] Vérifier l'absence de données réelles, de secrets, de noms de clients et de traces personnelles dans les textes et les figures.
@@ -216,6 +219,8 @@ A 60-minute multi-phase simulation (4,950 sessions / 309,180 requests) shows the
 What this simulation **does not prove**: thresholds are frozen on simulated traffic, performance depends on the observed coordination density, no real data was used (traffic is 100 % synthetic), the dispersed AI variant escapes detection (0.40 %), and the model never sees application content. No external review was performed for this release.
 
 The code is MIT licensed, public repository: <https://github.com/JirA44/isp-ai-swarm-defense> (`pip install -r requirements.txt`, `python -m swarm_defense.benchmark`).
+
+The public `v1.0.0` release is here: <https://github.com/JirA44/isp-ai-swarm-defense/releases/tag/v1.0.0>. Community review: <https://github.com/JirA44/isp-ai-swarm-defense/issues/1>.
 
 Three concrete ways to contribute: (1) **thresholds** - calibration thresholds are frozen on a reference human window, we need ways to recalibrate them continuously without drift; (2) **real traffic** - validate the engine on a consented trace (MAWI, UNSW-NCTU) to replace the synthetic matrix; (3) **shadow mode** - replay a real stream read-only and measure the daily Tier 3 false positive rate. Contributions welcome on thresholds, datasets and shadow mode.
 
@@ -344,7 +349,7 @@ General rule: every published number must be traceable to an artifact (run, seed
 - [ ] Check number consistency across `docs/ANNOUNCEMENT.md`, `README.md`, `README.fr.md`, `docs/PRESENTATION.md` and the report (latency and runtime in particular).
 - [ ] Verify licensing: `LICENSE` present, MIT, consistent with `README` and `pyproject.toml`.
 - [ ] Verify figures: `docs/roc.png`, `docs/benchmark_results.png`, `docs/benchmark_phases.png` readable, produced by the reference runs, sane file sizes.
-- [ ] Verify links: public repository, commit `59fa0d9` on `main`, images served from `raw.githubusercontent.com`.
+- [ ] Verify links: repository, `v1.0.0` release, community review issue, images served from `raw.githubusercontent.com`.
 - [ ] Re-read section 4 ("What not to say") line by line against every published text (HN, LinkedIn, email).
 - [ ] Tick that every limit is mentioned: frozen thresholds, coordination density, synthetic traffic, dispersed variant 0.40 %, application content not seen, no external review.
 - [ ] Verify that no real customer data, secrets, client names or personal traces appear in the texts or the figures.

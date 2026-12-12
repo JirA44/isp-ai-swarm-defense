@@ -389,6 +389,11 @@ Contributions, adversarial feedback and negative results are all welcome.
 Negative results especially: the most valuable thing this project can publish
 is a well-measured miss.
 
+Join the public validation discussion: [Community review — validating beyond
+synthetic traffic](https://github.com/JirA44/isp-ai-swarm-defense/issues/1).
+Please use synthetic or public data only; do not post customer logs or other
+sensitive traffic data.
+
 ---
 
 ## License
