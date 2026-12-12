@@ -34,8 +34,8 @@ dependencies = ["numpy>=1.24", "matplotlib>=3.6"]
 dev = ["pytest>=7.0"]
 
 [project.urls]
-Homepage = "https://github.com/example/swarm-defense"
-Issues = "https://github.com/example/swarm-defense/issues"
+Homepage = "https://github.com/JirA44/isp-ai-swarm-defense"
+Issues = "https://github.com/JirA44/isp-ai-swarm-defense/issues"
 
 [project.scripts]
 swarm-defense = "swarm_defense.cli:main"
