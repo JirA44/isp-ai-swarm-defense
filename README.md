@@ -1,6 +1,6 @@
-# Swarm Defense
+﻿# Swarm Defense
 
-**Operator-grade detection of AI-driven network floods, measured — not asserted.**
+**Operator-grade detection of AI-driven network floods, measured â€” not asserted.**
 
 Swarm Defense is a reproducible research platform for the defensive side of the AI
 flood problem. It simulates edge traffic, extracts multi-signal evidence
@@ -23,13 +23,13 @@ edge without hurting legitimate users?**
 
 ## Headline results
 
-Command: `D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results`
+Command: `python -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results`
 
-Canonical run: **04/12/2026 03:48:35 – 03:49:04** (Paris local time), measured on this
+Canonical run: **04/12/2026 03:48:35 â€“ 03:49:04** (Paris local time), measured on this
 machine (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6). The quality metrics are
 identical for the three runs made with that seed (`results.json` SHA256
 `91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`); the timing
-figures below are the **median** of those three runs, the observed min–max range
+figures below are the **median** of those three runs, the observed minâ€“max range
 being given in the detail column.
 
 | Metric | Value | Detail |
@@ -42,10 +42,10 @@ being given in the detail column.
 | True positive rate at T3, all attackers | 81.67 % | 35 064 / 42 935 attacker sessions |
 | Mitigation rate at T1+ , disguised AI | 100.00 % | every session slowed or quarantined |
 | ROC area under curve | 0.9533 | operating point at FPR 0.0043 % |
-| Decision latency, mean per session | 0.0433 ms | measured, batches of 32; median of 3 runs (range 0.0239 – 0.0480 ms) |
-| Decision latency, p99 per session | 0.2712 ms | budget was 5 ms; median of 3 runs (range 0.0653 – 0.3087 ms) |
+| Decision latency, mean per session | 0.0433 ms | measured, batches of 32; median of 3 runs (range 0.0239 â€“ 0.0480 ms) |
+| Decision latency, p99 per session | 0.2712 ms | budget was 5 ms; median of 3 runs (range 0.0653 â€“ 0.3087 ms) |
 | Friction on human traffic | 0.0957 ms per request | 0.89 % of human sessions in the held-out test split touched, 22 requests ever diverted |
-| Wall clock for the full run | 26.6 s | generation, features, scoring, metrics and figures; median of 3 runs (range 23.1 – 32.6 s) |
+| Wall clock for the full run | 26.6 s | generation, features, scoring, metrics and figures; median of 3 runs (range 23.1 â€“ 32.6 s) |
 
 ![ROC curve](docs/roc.png)
 
@@ -66,13 +66,13 @@ incident. Swarm Defense therefore never blocks on a single signal.
 
 The proof families are:
 
-* **C1 — coordination density and synchronisation**: cohort density, share of
+* **C1 â€” coordination density and synchronisation**: cohort density, share of
   sub-five-second gaps, regularity of the request cadence.
-* **C2 — timing fingerprint agreement**: the mean correlation of the three
+* **C2 â€” timing fingerprint agreement**: the mean correlation of the three
   strongest timing-profile matches inside the cohort. Profiles are compared
   after removing their common shape, so shared browsing habits do not look like
   shared scripts.
-* **D — transport impossibility**: absolute rules that a browser cannot break
+* **D â€” transport impossibility**: absolute rules that a browser cannot break
   (no `Accept-Language`, no cookie, or half of the inter-arrival times landing
   on a ten-millisecond grid). D never fires on a statistical tail of the human
   population, because a statistical tail would flag natural noise.
@@ -92,30 +92,30 @@ of evidence agree, one of them being a group or impossibility proof.
 | **C2** | does the session share a timing fingerprint? | timing-profile correlation inside the cohort |
 | **D** | does the transport break a browser rule? | missing `Accept-Language`, missing cookie, timer grid |
 
-Every family score is a bounded 0–1 score. The normalisation statistics
+Every family score is a bounded 0â€“1 score. The normalisation statistics
 (median and robust scale) are fitted on **human training traffic only**.
 
 ---
 
 ## Calibration discipline (the part that makes the numbers meaningful)
 
-* **Train split (40 % of human traffic)** — fits the normalisation statistics.
-* **Validation split (30 % of human traffic)** — derives every threshold:
+* **Train split (40 % of human traffic)** â€” fits the normalisation statistics.
+* **Validation split (30 % of human traffic)** â€” derives every threshold:
   the 99.5th percentile of each family score, the T1 and T2 cuts and the proof
   cuts.
-* **Test split (30 % of human traffic, never touched)** — measures the false
+* **Test split (30 % of human traffic, never touched)** â€” measures the false
   positive rate. Every FPR in this README comes from that split.
 * **Attacker traffic is never used for fitting or calibration.** It only appears
   in the test split, so no attacker statistic can leak into a threshold.
 
 Additional safeguards:
 
-* **Evidence reliability weighting** — a count-based measurement is weighted by
+* **Evidence reliability weighting** â€” a count-based measurement is weighted by
   `n / (n + 60)`, so a four-request session can never accumulate the confidence
   of a four-hundred-request session.
-* **Bulk-transfer neutrality** — a large download has few assets by nature, so
+* **Bulk-transfer neutrality** â€” a large download has few assets by nature, so
   the asset-ratio and fan-out terms are neutralised for bulk sessions.
-* **Short-session neutrality** — below five requests, no family can be raised.
+* **Short-session neutrality** â€” below five requests, no family can be raised.
 
 ---
 
@@ -126,7 +126,7 @@ answers the harder question: **does it detect an evolving attack without
 harming legitimate traffic, and does it let go when the attack stops?**
 
 ```bash
-D:\AI-Tools\Python\python.exe -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
+python -m swarm_defense.phases --minutes 60 --seed 20261203 --out results
 ```
 
 Canonical multi-phase run: **04/12/2026 03:50:41** and **03:50:47** (Paris local
@@ -145,19 +145,19 @@ below are the median of the two runs.
 
 | Phase | Window | What happens | Traffic |
 | --- | --- | --- | --- |
-| **P1 — baseline** | minutes 0–14 | calibration window, humans only | 790 human sessions |
-| **P2 — aggressive assault** | minutes 15–29 | scrapers, saturation, injection attempts, progressive ramp | 814 human + 1 110 aggressive AI |
-| **P3 — chameleon swarm** | minutes 30–44 | browser-like AI: complete assets, few errors, browser headers, natural pauses — but a coordinated swarm | 818 human + 600 chameleon AI |
-| **P4 — rehabilitation** | minutes 45–59 | no attacker left, mitigation ledger decays | 818 human |
+| **P1 â€” baseline** | minutes 0â€“14 | calibration window, humans only | 790 human sessions |
+| **P2 â€” aggressive assault** | minutes 15â€“29 | scrapers, saturation, injection attempts, progressive ramp | 814 human + 1 110 aggressive AI |
+| **P3 â€” chameleon swarm** | minutes 30â€“44 | browser-like AI: complete assets, few errors, browser headers, natural pauses â€” but a coordinated swarm | 818 human + 600 chameleon AI |
+| **P4 â€” rehabilitation** | minutes 45â€“59 | no attacker left, mitigation ledger decays | 818 human |
 
 ### Measured results
 
 | Phase | Human fluidity (T0/T1) | Humans quarantined (T3) | Aggressive AI at T3 | Chameleon AI at T3 | AI at T1+ | T3 carried by the graph | Mean decision latency |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1 baseline | 99.62 % | **0** | – | – | – | – | 0.0453 ms |
-| P2 aggressive assault | 100.00 % | **0** | **100.00 %** | – | 100.00 % | 0.00 % | 0.0319 ms |
-| P3 chameleon swarm | 100.00 % | **0** | – | **99.83 %** | 100.00 % | **100.00 %** | 0.0380 ms |
-| P4 rehabilitation | 100.00 % | **0** | – | – | – | – | 0.0319 ms |
+| P1 baseline | 99.62 % | **0** | â€“ | â€“ | â€“ | â€“ | 0.0453 ms |
+| P2 aggressive assault | 100.00 % | **0** | **100.00 %** | â€“ | 100.00 % | 0.00 % | 0.0319 ms |
+| P3 chameleon swarm | 100.00 % | **0** | â€“ | **99.83 %** | 100.00 % | **100.00 %** | 0.0380 ms |
+| P4 rehabilitation | 100.00 % | **0** | â€“ | â€“ | â€“ | â€“ | 0.0319 ms |
 | **Whole hour** | **99.91 %** | **0** | **100.00 %** | **99.83 %** | 100.00 % | 35.05 % | 0.0358 ms |
 
 Totals: 4 950 sessions and 309 180 requests on one continuous timeline, of
@@ -179,7 +179,7 @@ which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
   (three minutes after the last evidence); from minute 47 on, no attack cell
   is active and human fluidity is 100.00 % for the rest of P4.
 * **Cost.** Decision latency 0.0358 ms per session (p50 0.0265 ms,
-  p95 0.0704 ms, p99 0.1937 ms), human friction 0.0993 ms per request — measured
+  p95 0.0704 ms, p99 0.1937 ms), human friction 0.0993 ms per request â€” measured
   on this machine, seed 20261203, multi-phase runs of 04/12/2026 03:50:41 and
   03:50:47.
 
@@ -187,8 +187,8 @@ which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
 
 * **The thresholds are frozen after P1.** They are calibrated once on the
   15-minute human window and then applied unchanged to the attack phases.
-  That is the point of the test — the cuts generalise to attack conditions
-  instead of being re-tuned per phase — but it also means the simulation does
+  That is the point of the test â€” the cuts generalise to attack conditions
+  instead of being re-tuned per phase â€” but it also means the simulation does
   not exercise the production need for a rolling recalibration window.
 * **"Zero human blocked" is density dependent.** 54 human sessions per minute
   over 15 minutes gives 711 calibration sessions (474 train + 237 validation),
@@ -212,7 +212,7 @@ which 3 240 human, 1 110 aggressive AI and 600 chameleon AI.
 | `docs/PRESENTATION.md` | five-phase pitch plan (FR + EN) with the anticipated FAQ |
 
 Reproducibility: two runs with the same seed produce a byte-identical
-`results/phases.json`, a different seed produces a different one — asserted
+`results/phases.json`, a different seed produces a different one â€” asserted
 in `tests/test_phases.py`.
 
 Calibration discipline is preserved inside the simulation: the thresholds are
@@ -226,20 +226,20 @@ Full presentation plan with the anticipated FAQ: **[docs/PRESENTATION.md](docs/P
 ## Reproducibility
 
 ```bash
-D:\AI-Tools\Python\python.exe -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
+python -m swarm_defense.benchmark --sessions 120000 --seed 20261203 --out results
 ```
 
-Canonical run used for every figure of this README: **04/12/2026 03:48:35 – 03:49:04**
+Canonical run used for every figure of this README: **04/12/2026 03:48:35 â€“ 03:49:04**
 (Paris local time), executed from the repository root on this machine
 (Windows 10 10.0.26200, Python 3.11.9, numpy 2.2.6, matplotlib 3.10.8).
 
 * Two runs with the same seed produce **byte-identical** `results.json`.
 * A different seed produces a different result set.
 * The test suite asserts both properties (`tests/test_reproducibility.py`).
-* The three canonical runs of 04/12/2026 03:48–03:49 produced the same
+* The three canonical runs of 04/12/2026 03:48â€“03:49 produced the same
   `results.json` (SHA256 `91c100d4027a66102b500175a4a365594341c2d99149c783951b93ffb8afeec2`);
   `results/timings.json` holds the **median** of their wall-clock measurements,
-  with the min–max range of each metric in its `canonical_provenance` block.
+  with the minâ€“max range of each metric in its `canonical_provenance` block.
 * The multi-phase simulation was run twice on 04/12/2026 03:50 with the same
   seed and produced the same `results/phases.json` (SHA256
   `b9c7ab571851b57c7b767bc1405271d9864d75fab2effc4dbcbdf773e3f2e685`);
@@ -257,6 +257,8 @@ Artefacts written to `--out`:
 ---
 
 ## Installation
+
+Cross-platform (Linux, macOS, Windows) — requires Python 3.10+, only numpy and matplotlib (no OS-specific dependencies). CI runs the full test suite on all three platforms.
 
 ```bash
 python -m pip install -r requirements.txt   # numpy, matplotlib
@@ -308,7 +310,7 @@ print(engine.thresholds.as_dict())                 # the calibrated cuts
 
 ---
 
-## Limits — what these numbers do not prove
+## Limits â€” what these numbers do not prove
 
 Honesty is a feature of this project, so the boundaries are explicit.
 
@@ -340,24 +342,24 @@ Honesty is a feature of this project, so the boundaries are explicit.
 
 ## Method
 
-* **Perimeter** — edge/operator side of the flood problem, defence only. No
+* **Perimeter** â€” edge/operator side of the flood problem, defence only. No
   offensive tooling, no payload generation, no exploit code.
-* **Reference** — the simulator is deterministic and seeded; the reference
+* **Reference** â€” the simulator is deterministic and seeded; the reference
   implementation in `swarm_defense/reference.py` recomputes every score with
   scalar loops and is asserted to match the vectorised engine to 1e-9.
-* **Audit** — the risk is not missing an attacker, it is harming a paying
+* **Audit** â€” the risk is not missing an attacker, it is harming a paying
   customer. Every design decision favours the false-positive budget.
-* **Tests** — 33 tests: detection quality, edge cases, threshold monotonicity,
+* **Tests** â€” 33 tests: detection quality, edge cases, threshold monotonicity,
   vectorised/reference equivalence, latency budget, reproducibility, split
   hygiene, multi-phase simulation (phase composition, zero false positive on
   humans, rehabilitation dissipation, reason-code coherence, chameleon
   detection by the graph layer, seeded reproducibility).
-* **Practical qualification** — the benchmark is the qualification: the
+* **Practical qualification** â€” the benchmark is the qualification: the
   detector is exercised on 120 000 sessions including the benign edge cases
   that break naive detectors.
-* **Progressive usage** — T0 → T1 → T2 → T3 is the deployment ladder; each tier
+* **Progressive usage** â€” T0 â†’ T1 â†’ T2 â†’ T3 is the deployment ladder; each tier
   is observable before the next one is enabled.
-* **Evidence** — every figure in this README is reproduced by the command
+* **Evidence** â€” every figure in this README is reproduced by the command
   above and stored in `results.json`.
 
 ---
@@ -389,7 +391,7 @@ Contributions, adversarial feedback and negative results are all welcome.
 Negative results especially: the most valuable thing this project can publish
 is a well-measured miss.
 
-Join the public validation discussion: [Community review — validating beyond
+Join the public validation discussion: [Community review â€” validating beyond
 synthetic traffic](https://github.com/JirA44/isp-ai-swarm-defense/issues/1).
 Please use synthetic or public data only; do not post customer logs or other
 sensitive traffic data.
@@ -398,7 +400,7 @@ sensitive traffic data.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT â€” see [LICENSE](LICENSE).
 
 ## Repository layout
 ```
